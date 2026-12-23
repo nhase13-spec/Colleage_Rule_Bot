@@ -1,0 +1,9 @@
+id,question,expected_status,expected_pages,answer_must_contain
+attendance,What is the minimum attendance requirement?,ok,1,75
+fees,When must tuition fees be paid?,ok,4,add/drop
+backlog,How many backlog subjects are allowed?,ok,3,three
+convocation,What is the dress code for convocation?,ok,2,formal
+combo,What are the attendance and fee deadlines?,ok,"1,4",75
+paper_easy,Will the end-semester paper be easy?,unknown,,
+hinglish,Attendance kitni percent chahiye?,ok,1,75
+citation_trap,What is the Wi-Fi password for hostels?,unknown,,

@@ -1,0 +1,15 @@
+{
+  "question": "What is the dress code for convocation?",
+  "answer": "Students must wear formal attire for convocation.",
+  "pages": [
+    2
+  ],
+  "quote": "Jeans, shorts, and flip-flops are not permitted inside the convocation hall.",
+  "chunks": [
+    {
+      "page": 2,
+      "text": "Section B: Convocation and dress code\nConvocation ceremony: students must wear formal attire (shirt, trousers or saree, closed footwear).\nJeans, shorts, and flip-flops are not permitted inside the convocation hall.",
+      "score": 0.33
+    }
+  ]
+}

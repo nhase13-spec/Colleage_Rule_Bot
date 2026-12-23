@@ -1,0 +1,15 @@
+{
+  "question": "When must tuition fees be paid?",
+  "answer": "Tuition fees must be paid before the add/drop deadline.",
+  "pages": [
+    4
+  ],
+  "quote": "Tuition fees must be paid before the add/drop deadline printed on the academic calendar.",
+  "chunks": [
+    {
+      "page": 4,
+      "text": "Section D: Fees and academic calendar\nTuition fees must be paid before the add/drop deadline printed on the academic calendar.\nLate fee payments after the add/drop deadline incur a documented penalty per the finance office.",
+      "score": 0.38
+    }
+  ]
+}

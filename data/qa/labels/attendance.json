@@ -1,0 +1,15 @@
+{
+  "question": "What is the minimum attendance requirement?",
+  "answer": "Minimum attendance is 75% in each subject.",
+  "pages": [
+    1
+  ],
+  "quote": "Section A: Attendance and examinations",
+  "chunks": [
+    {
+      "page": 1,
+      "text": "COLLEGE OF EXAMPLE \u2014 STUDENT HANDBOOK (DUMMY \u2014 not a real college)\n\nSection A: Attendance and examinations\nMinimum attendance is 75% in each subject to sit for end-semester examinations.\nStudents below 75% may apply for condonation only as described in Section C on page 3.",
+      "score": 0.42
+    }
+  ]
+}

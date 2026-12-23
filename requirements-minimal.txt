@@ -1,0 +1,16 @@
+# Demo / CLI (keyword retrieval + label fixtures, no Chroma / embeddings)
+pydantic>=2.0.0
+pypdf>=4.0.0
+pytest>=7.0.0
+python-dotenv>=1.0.0
+
+# Optional — sample PDF generation
+# reportlab>=4.0.0
+
+# Optional — web UI
+# streamlit>=1.28.0
+
+# Optional — live RAG + LLM
+# chromadb>=0.4.0
+# sentence-transformers>=2.2.0
+# openai>=1.0.0

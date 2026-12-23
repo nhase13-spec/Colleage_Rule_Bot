@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+storage/
+output/
+.env
+
+# Regenerate with scripts/generate_handbook.py if missing locally
+# data/handbook/chunks.json

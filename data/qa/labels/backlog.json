@@ -1,0 +1,15 @@
+{
+  "question": "How many backlog subjects are allowed?",
+  "answer": "At most three backlog subjects may be carried forward.",
+  "pages": [
+    3
+  ],
+  "quote": "More than three backlog subjects requires a year-loss committee review.",
+  "chunks": [
+    {
+      "page": 3,
+      "text": "Section C: Backlog and repeat rules\nA student may carry at most three backlog subjects into the next academic year.\nMore than three backlog subjects requires a year-loss committee review.",
+      "score": 0.35
+    }
+  ]
+}
