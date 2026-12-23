@@ -38,7 +38,12 @@ def main():
     p_ask.add_argument("--mock", action="store_true")
     p_ask.add_argument("--keyword", action="store_true")
 
-    sub.add_parser("eval", help="Score manifest expectations")
+    p_eval = sub.add_parser("eval", help="Score manifest expectations")
+    p_eval.add_argument("--mock", dest="mock", action="store_true")
+    p_eval.add_argument("--no-mock", dest="mock", action="store_false")
+    p_eval.add_argument("--keyword", dest="keyword", action="store_true")
+    p_eval.add_argument("--no-keyword", dest="keyword", action="store_false")
+    p_eval.set_defaults(mock=None, keyword=None)
     sub.add_parser("build-index", help="Chroma index from sample PDF")
     sub.add_parser("generate-handbook", help="Dummy PDF + chunks + QA labels")
 
@@ -66,7 +71,16 @@ def main():
         print(answer.model_dump_json(indent=2))
 
     if args.cmd == "eval":
-        sys.exit(subprocess.call([sys.executable, str(ROOT / "scripts" / "eval_qa_dataset.py")]))
+        cmd = [sys.executable, str(ROOT / "scripts" / "eval_qa_dataset.py")]
+        if args.mock is True:
+            cmd.append("--mock")
+        elif args.mock is False:
+            cmd.append("--no-mock")
+        if args.keyword is True:
+            cmd.append("--keyword")
+        elif args.keyword is False:
+            cmd.append("--no-keyword")
+        sys.exit(subprocess.call(cmd))
 
     if args.cmd == "build-index":
         sys.exit(subprocess.call([sys.executable, str(ROOT / "scripts" / "build_index.py")]))

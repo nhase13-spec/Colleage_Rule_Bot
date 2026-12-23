@@ -37,12 +37,42 @@ def test_fabricated_quote_needs_review():
     assert "quote" in notes
 
 
-def test_refusal_variants():
+def test_real_answer_containing_dont_know_is_not_a_refusal():
     from validation import normalize_unknown
 
-    assert normalize_unknown("I don\u2019t know") is True
-    assert normalize_unknown("Sorry, I do not know") is True
-    assert normalize_unknown("i dont know") is True
+    assert normalize_unknown("Students who don't know their roll number must ask the office.") is False
+    assert normalize_unknown("If you do not know your exam centre, check the notice board.") is False
+
+
+def test_refusal_openers_still_detected():
+    from validation import normalize_unknown
+
+    for text in [
+        "I don't know",
+        "I don\u2019t know.",
+        "Sorry, I don't know",
+        "i dont know",
+        "I do not know",
+        "I don't know based on the excerpts.",
+    ]:
+        assert normalize_unknown(text) is True, text
+
+
+def test_quote_spanning_line_break_is_supported():
+    chunks = [
+        RetrievedChunk(
+            page=1,
+            text="Minimum attendance is 75% in each subject to sit\nfor end-semester examinations.",
+        )
+    ]
+    ans = RuleAnswer(
+        answer="75% attendance is required.",
+        pages=[1],
+        quote="Minimum attendance is 75% in each subject to sit for end-semester examinations.",
+        chunks=chunks,
+    )
+    status, notes = classify_answer(ans, chunks)
+    assert status == "ok", notes
 
 
 def test_manifest_mock_labels_score():

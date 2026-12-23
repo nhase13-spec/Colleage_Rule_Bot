@@ -8,34 +8,31 @@ from models import RuleAnswer, RetrievedChunk
 
 Status = str  # ok | needs_review | refused
 
+UNKNOWN_RE = re.compile(r"^(sorry[,.!]?\s*)?i\s+(don'?t|do\s+not)\s+know\b")
+
 
 def _normalize_apostrophes(text: str) -> str:
     return text.replace("\u2019", "'").replace("\u2018", "'")
 
 
 def normalize_unknown(text: str) -> bool:
+    """True only when the answer itself opens with a refusal phrase."""
     t = _normalize_apostrophes((text or "").strip().lower())
     if not t:
         return True
-    if t == "i don't know" or t.startswith("i don't know"):
-        return True
-    if re.match(r"^(sorry,?\s*)?i do not know", t):
-        return True
-    if re.match(r"^i don'?t know", t):
-        return True
-    if "don't know" in t and len(t) < 80:
-        return True
-    if "do not know" in t and len(t) < 80:
-        return True
-    return False
+    return bool(UNKNOWN_RE.match(t))
+
+
+def _collapse_whitespace(text: str) -> str:
+    return " ".join((text or "").split()).lower()
 
 
 def quote_supported_by_context(quote: str, retrieved: list[RetrievedChunk]) -> bool:
-    q = (quote or "").strip().lower()
+    q = _collapse_whitespace(quote)
     if not q:
         return False
     for chunk in retrieved:
-        if q in chunk.text.lower():
+        if q in _collapse_whitespace(chunk.text):
             return True
     return False
 

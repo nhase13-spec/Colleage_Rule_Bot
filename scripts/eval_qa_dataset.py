@@ -49,6 +49,13 @@ def main():
     if use_keyword is None:
         use_keyword = use_mock
 
+    if use_mock is False and not os.environ.get("OPENAI_API_KEY"):
+        print(
+            "WARNING: Live mode (--no-mock) but OPENAI_API_KEY is not set; "
+            "answers fall back to the demo template, not an LLM.",
+            file=sys.stderr,
+        )
+
     rows = load_manifest()
     if not rows:
         print("Run: python scripts/generate_handbook.py")
