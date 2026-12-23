@@ -9,16 +9,34 @@ from models import RuleAnswer, RetrievedChunk
 Status = str  # ok | needs_review | refused
 
 
+def _normalize_apostrophes(text: str) -> str:
+    return text.replace("\u2019", "'").replace("\u2018", "'")
+
+
 def normalize_unknown(text: str) -> bool:
-    t = (text or "").strip().lower()
+    t = _normalize_apostrophes((text or "").strip().lower())
     if not t:
         return True
-    if t == "i don't know":
+    if t == "i don't know" or t.startswith("i don't know"):
         return True
-    if t.startswith("i don't know"):
+    if re.match(r"^(sorry,?\s*)?i do not know", t):
         return True
-    if re.match(r"^i do not know", t):
+    if re.match(r"^i don'?t know", t):
         return True
+    if "don't know" in t and len(t) < 80:
+        return True
+    if "do not know" in t and len(t) < 80:
+        return True
+    return False
+
+
+def quote_supported_by_context(quote: str, retrieved: list[RetrievedChunk]) -> bool:
+    q = (quote or "").strip().lower()
+    if not q:
+        return False
+    for chunk in retrieved:
+        if q in chunk.text.lower():
+            return True
     return False
 
 
@@ -37,8 +55,11 @@ def classify_answer(answer: RuleAnswer, retrieved: list[RetrievedChunk]) -> tupl
         bad = sorted(cited - ret_pages)
         return "needs_review", f"cited page(s) {bad} not in retrieved context"
 
-    if not (answer.quote or "").strip() and not normalize_unknown(answer.answer):
+    if not (answer.quote or "").strip():
         return "needs_review", "missing supporting quote"
+
+    if not quote_supported_by_context(answer.quote, retrieved):
+        return "needs_review", "quote not found in retrieved excerpts"
 
     return "ok", ""
 

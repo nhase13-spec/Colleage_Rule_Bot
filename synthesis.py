@@ -8,6 +8,11 @@ import os
 from models import RetrievedChunk, RuleAnswer
 from validation import normalize_unknown
 
+
+class SynthesisError(Exception):
+    """LLM returned unusable JSON for a rulebook answer."""
+
+
 SYSTEM = """You answer questions about a college rulebook using ONLY the provided excerpts.
 Rules:
 - Quote the page number(s) you used in the pages array.
@@ -60,6 +65,37 @@ def mock_synthesize(question: str, retrieved: list[RetrievedChunk]) -> RuleAnswe
     )
 
 
+def _coerce_pages(raw) -> list[int]:
+    if not isinstance(raw, list):
+        return []
+    pages: list[int] = []
+    for item in raw:
+        if isinstance(item, bool):
+            continue
+        try:
+            pages.append(int(float(item)))
+        except (TypeError, ValueError):
+            continue
+    return pages
+
+
+def parse_llm_answer_content(content: str) -> tuple[str, list[int], str]:
+    try:
+        data = json.loads(content or "{}")
+    except json.JSONDecodeError as exc:
+        raise SynthesisError(f"model reply was not valid JSON ({exc.msg})") from exc
+
+    if not isinstance(data, dict):
+        raise SynthesisError("model JSON was not an object")
+
+    answer_text = str(data.get("answer", "")).strip()
+    pages = _coerce_pages(data.get("pages"))
+    quote = str(data.get("quote") or "").strip()
+    if normalize_unknown(answer_text):
+        return "I don't know", [], ""
+    return answer_text, pages, quote
+
+
 def llm_synthesize(question: str, retrieved: list[RetrievedChunk]) -> RuleAnswer:
     if not retrieved:
         return RuleAnswer(answer="I don't know", question=question, chunks=retrieved)
@@ -95,15 +131,9 @@ def llm_synthesize(question: str, retrieved: list[RetrievedChunk]) -> RuleAnswer
         response_format={"type": "json_object"},
         temperature=0,
     )
-    data = json.loads(resp.choices[0].message.content or "{}")
-    answer_text = str(data.get("answer", "")).strip()
-    pages_raw = data.get("pages") or []
-    pages = [int(p) for p in pages_raw if str(p).isdigit() or isinstance(p, int)]
-    quote = str(data.get("quote") or "").strip()
-    if normalize_unknown(answer_text):
-        answer_text = "I don't know"
-        pages = []
-        quote = ""
+    answer_text, pages, quote = parse_llm_answer_content(
+        resp.choices[0].message.content or "{}"
+    )
 
     return RuleAnswer(
         answer=answer_text,

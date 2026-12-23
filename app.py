@@ -16,9 +16,10 @@ except ImportError:
 
 from csv_export import write_qa_csv
 from ground_truth import load_manifest
+from ingest import load_pdf_chunks
+from paths import PROJECT_ROOT
 from pipeline import process_question
 from retrieval import build_chroma_index, save_chunks_json
-from ingest import load_pdf_chunks
 
 st.set_page_config(page_title="College Rule Bot", layout="wide")
 
@@ -29,10 +30,13 @@ st.caption(
 )
 
 has_key = bool(os.environ.get("OPENAI_API_KEY"))
-persist = Path("storage/chroma")
+persist = PROJECT_ROOT / "storage" / "chroma"
+pdf_default = PROJECT_ROOT / "data" / "handbook" / "sample_rulebook.pdf"
 pdf_path = Path(
-    st.sidebar.text_input("Rulebook PDF", value="data/handbook/sample_rulebook.pdf")
+    st.sidebar.text_input("Rulebook PDF", value=str(pdf_default.relative_to(PROJECT_ROOT)))
 )
+if not pdf_path.is_absolute():
+    pdf_path = PROJECT_ROOT / pdf_path
 
 demo_mode = st.sidebar.checkbox(
     "Demo mode (fixture answers / no API)",

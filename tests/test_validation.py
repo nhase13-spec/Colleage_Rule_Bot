@@ -24,6 +24,27 @@ def test_citation_must_be_in_retrieved():
     assert status == "needs_review"
 
 
+def test_fabricated_quote_needs_review():
+    chunks = [RetrievedChunk(page=1, text="Minimum attendance is 75 percent in each subject.")]
+    ans = RuleAnswer(
+        answer="Attendance must be 90 percent",
+        pages=[1],
+        quote="made up quote",
+        chunks=chunks,
+    )
+    status, notes = classify_answer(ans, chunks)
+    assert status == "needs_review"
+    assert "quote" in notes
+
+
+def test_refusal_variants():
+    from validation import normalize_unknown
+
+    assert normalize_unknown("I don\u2019t know") is True
+    assert normalize_unknown("Sorry, I do not know") is True
+    assert normalize_unknown("i dont know") is True
+
+
 def test_manifest_mock_labels_score():
     if not MANIFEST.is_file():
         return

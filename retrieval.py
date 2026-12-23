@@ -9,9 +9,10 @@ from pathlib import Path
 
 from ingest import Chunk, load_pdf_chunks
 from models import RetrievedChunk
+from paths import PROJECT_ROOT
 
 COLLECTION_NAME = "rulebook"
-CHUNKS_JSON = Path("data/handbook/chunks.json")
+CHUNKS_JSON = PROJECT_ROOT / "data" / "handbook" / "chunks.json"
 TOKEN_RE = re.compile(r"[a-z0-9]+", re.IGNORECASE)
 
 

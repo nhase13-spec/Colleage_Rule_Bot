@@ -71,6 +71,15 @@ def write_chunks(pages: list[tuple[int, str]], out: Path, max_chars: int = 900) 
     return rows
 
 
+def line_containing(body: str, needle: str) -> str:
+    needle_l = needle.lower()
+    for line in body.splitlines():
+        stripped = line.strip()
+        if stripped and needle_l in stripped.lower():
+            return stripped
+    raise ValueError(f"No line containing {needle!r} in page body")
+
+
 def write_qa_labels(pages: list[tuple[int, str]]) -> None:
     LABELS.mkdir(parents=True, exist_ok=True)
     page_text = {p: t for p, t in pages}
@@ -80,35 +89,35 @@ def write_qa_labels(pages: list[tuple[int, str]]) -> None:
             "question": "What is the minimum attendance requirement?",
             "answer": "Minimum attendance is 75% in each subject.",
             "pages": [1],
-            "quote": page_text[1].splitlines()[2],
+            "quote": line_containing(page_text[1], "75%"),
             "chunks": [{"page": 1, "text": page_text[1], "score": 0.42}],
         },
         "fees": {
             "question": "When must tuition fees be paid?",
             "answer": "Tuition fees must be paid before the add/drop deadline.",
             "pages": [4],
-            "quote": page_text[4].splitlines()[1],
+            "quote": line_containing(page_text[4], "add/drop"),
             "chunks": [{"page": 4, "text": page_text[4], "score": 0.38}],
         },
         "backlog": {
             "question": "How many backlog subjects are allowed?",
             "answer": "At most three backlog subjects may be carried forward.",
             "pages": [3],
-            "quote": page_text[3].splitlines()[2],
+            "quote": line_containing(page_text[3], "three backlog"),
             "chunks": [{"page": 3, "text": page_text[3], "score": 0.35}],
         },
         "convocation": {
             "question": "What is the dress code for convocation?",
             "answer": "Students must wear formal attire for convocation.",
             "pages": [2],
-            "quote": page_text[2].splitlines()[2],
+            "quote": line_containing(page_text[2], "formal attire"),
             "chunks": [{"page": 2, "text": page_text[2], "score": 0.33}],
         },
         "combo": {
             "question": "What are the attendance and fee deadlines?",
             "answer": "75% attendance is required; fees are due before the add/drop deadline.",
             "pages": [1, 4],
-            "quote": page_text[1].splitlines()[2],
+            "quote": line_containing(page_text[1], "75%"),
             "chunks": [
                 {"page": 1, "text": page_text[1], "score": 0.3},
                 {"page": 4, "text": page_text[4], "score": 0.28},
@@ -125,7 +134,7 @@ def write_qa_labels(pages: list[tuple[int, str]]) -> None:
             "question": "Attendance kitni percent chahiye?",
             "answer": "75% attendance is required in each subject.",
             "pages": [1],
-            "quote": page_text[1].splitlines()[2],
+            "quote": line_containing(page_text[1], "75%"),
             "chunks": [{"page": 1, "text": page_text[1], "score": 0.25}],
         },
         "citation_trap": {

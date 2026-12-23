@@ -38,7 +38,6 @@ class RuleAnswer(BaseModel):
         return v
 
     def is_unknown(self) -> bool:
-        text = (self.answer or "").strip().lower()
-        if not text:
-            return True
-        return text == "i don't know" or text.startswith("i don't know")
+        from validation import normalize_unknown
+
+        return normalize_unknown(self.answer)

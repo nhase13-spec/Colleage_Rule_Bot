@@ -22,11 +22,32 @@ def parse_pages(cell: str) -> list[int] | None:
 
 def main():
     import argparse
+    import os
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("--mock", action="store_true", default=True)
-    parser.add_argument("--keyword", action="store_true", default=True)
+    parser.add_argument(
+        "--mock",
+        dest="mock",
+        action="store_true",
+        help="Use demo / label fixtures (default: on when OPENAI_API_KEY unset)",
+    )
+    parser.add_argument("--no-mock", dest="mock", action="store_false")
+    parser.add_argument(
+        "--keyword",
+        dest="keyword",
+        action="store_true",
+        help="Keyword retrieval over chunks.json (default: follows --mock)",
+    )
+    parser.add_argument("--no-keyword", dest="keyword", action="store_false")
+    parser.set_defaults(mock=None, keyword=None)
     args = parser.parse_args()
+
+    use_mock = args.mock
+    if use_mock is None:
+        use_mock = not bool(os.environ.get("OPENAI_API_KEY"))
+    use_keyword = args.keyword
+    if use_keyword is None:
+        use_keyword = use_mock
 
     rows = load_manifest()
     if not rows:
@@ -39,8 +60,8 @@ def main():
         answer, status, notes = process_question(
             row["question"],
             question_id=qid,
-            use_mock=args.mock,
-            use_keyword=args.keyword,
+            use_mock=use_mock,
+            use_keyword=use_keyword,
         )
         expected_pages = parse_pages(row.get("expected_pages", ""))
         must = (row.get("answer_must_contain") or "").strip() or None
